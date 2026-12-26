@@ -1,128 +1,268 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820"><title>HYROX RACE</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>HYROX RACE</title>
 <style>
-:root{--bg:#0b1118;--panel:#151f2a;--line:#293746;--orange:#ff8735;--muted:#a9b7c5;--green:#70dfa0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fa;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:22px max(18px,calc((100% - 1050px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:900;letter-spacing:.08em}.logo b{color:var(--orange)}main{max-width:1050px;margin:auto;padding:22px 16px 60px}
-.hero{padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#182533,#101820)}
-h1{font-size:clamp(30px,6vw,52px);line-height:1;margin:8px 0 12px}h2{font-size:20px;margin:0 0 12px}
-.kicker{color:var(--orange);font-size:12px;font-weight:800;letter-spacing:.15em}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
-label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
-input,select{width:100%;background:#0d151e;border:1px solid #354657;color:white;padding:12px;border-radius:10px;font:inherit}
-button{background:var(--orange);color:#17120e;border:0;border-radius:11px;padding:12px 16px;font-weight:850;font-size:14px;cursor:pointer}
-button.secondary{background:#263545;color:white;border:1px solid #405367}button:disabled{opacity:.4;cursor:not-allowed}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-.bigtime{font-size:clamp(34px,7vw,54px);font-variant-numeric:tabular-nums;font-weight:900;color:var(--orange)}
-.muted{color:var(--muted)}.bar{height:9px;background:#2a3948;border-radius:20px;overflow:hidden}.bar span{height:100%;display:block;background:var(--orange);width:0%}
-.stage{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-.stage.active{color:var(--orange);font-weight:800}.stage.done{color:var(--green)}
-.pill{display:inline-block;border:1px solid #46596b;border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}
-.players li,.leader li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
-.notice{padding:10px 12px;border-radius:10px;background:#172b24;color:#a8edc2;font-size:13px}
-.hidden{display:none!important}
-@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:16px}.card{padding:15px}.hero{padding:18px}}
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:#101a2bdd;border:1px solid #34445e;border-radius:12px;padding:10px;font-size:13px}
+#bottom{position:fixed;bottom:15px;left:12px;right:12px;display:flex;gap:9px;justify-content:center;align-items:center}
+button,select{background:#e9f0fa;color:#101827;border:0;border-radius:12px;padding:14px 17px;font-weight:bold;font-size:14px}
+button:active{transform:scale(.96)}
+#action{background:#ffb52e;min-width:125px}
+#start{background:#36d58a}
+#menu{position:fixed;inset:0;background:#080d18ed;display:flex;align-items:center;justify-content:center;padding:20px}
+#menuBox{width:min(420px,100%);background:#142139;border:1px solid #435777;border-radius:20px;padding:24px;text-align:center}
+h1{font-size:32px;margin:0 0 5px;letter-spacing:2px}
+.sub{color:#aabbd3;font-size:13px;margin-bottom:22px}
+#menu select{width:100%;margin:7px 0}
+#menu button{width:100%;margin-top:15px}
+#status{position:fixed;top:82px;left:12px;right:12px;text-align:center;font-size:15px;font-weight:bold;text-shadow:0 2px 5px black}
+#stamina{height:8px;background:#35445b;border-radius:8px;margin-top:6px;overflow:hidden;width:120px}
+#bar{height:100%;width:100%;background:#35d58a}
+.small{font-size:11px;color:#aabbd3}
 </style>
 </head>
 <body>
-<header><div class="logo">HYROX <b>RACE</b></div><span class="pill">WORLDWIDE · OPEN</span></header>
-<main>
-<section class="hero">
- <div class="kicker">YOUR RACE. YOUR PACE. YOUR RANK.</div>
- <h1>THE WORLD IS<br><span style="color:var(--orange)">YOUR ARENA.</span></h1>
- <p class="muted">A browser-based HYROX-inspired race game. Choose Arcade or Realistic mode, race solo or create a room to compete with friends.</p>
-</section>
-<div class="grid">
- <section class="card">
-  <h2>Racer setup</h2>
-  <label>Racer name</label><input id="name" maxlength="20" value="HYROX Player">
-  <label>Game mode</label><select id="mode"><option value="arcade">Arcade — quicker, game-style stages</option><option value="realistic">Realistic — pace and fatigue simulation</option></select>
-  <label>Race room code (optional)</label><input id="room" maxlength="8" placeholder="e.g. RUN26">
-  <div class="row" style="margin-top:14px"><button id="create">Create room</button><button class="secondary" id="join">Join room</button></div>
-  <p id="connection" class="muted" style="font-size:12px;margin-bottom:0">Offline demo mode. Add Supabase settings to enable online rooms.</p>
- </section>
- <section class="card">
-  <div class="row"><div><div class="muted">RACE CLOCK</div><div class="bigtime" id="clock">00:00:00</div></div><div><div class="muted">COURSE</div><div style="font-size:30px;font-weight:900" id="course">0 / 16</div></div></div>
-  <div class="bar" style="margin:12px 0 18px"><span id="bar"></span></div>
-  <div class="kicker" id="kind">READY TO RACE</div><h2 id="station">Choose your race mode</h2>
-  <p class="muted" id="instruction">Each run leg and workout station has a short playable challenge.</p>
-  <div class="bigtime" style="font-size:28px" id="count">0 / 10</div>
-  <button id="action" style="width:100%;margin-top:10px">Start race</button>
-  <button id="reset" class="secondary" style="width:100%;margin-top:8px">Reset race</button>
-  <p class="muted" id="result" style="font-size:13px"></p>
- </section>
- <section class="card"><h2>Course progress</h2><div id="courseList"></div></section>
- <section class="card"><h2>Room competitors <span class="pill" id="roomLabel">SOLO</span></h2><ul class="players" id="players"><li><span>You</span><span>Ready</span></li></ul><p class="muted" style="font-size:12px">Online presence appears when Supabase is configured and racers join the same room code.</p></section>
- <section class="card"><h2>Global leaderboard</h2><ol class="leader" id="leader"><li><span>Complete a race to record a local demo result.</span><span>—</span></li></ol></section>
-</div>
-<p class="muted" style="font-size:12px;margin-top:18px">Game prototype only. The virtual reps and distances are simplified game units, not official HYROX race measurement or a substitute for exercise.</p>
-</main>
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+<div id="game"></div>
 
-const SUPABASE_URL = ''; // Add your Supabase Project URL
-const SUPABASE_ANON_KEY = ''; // Add your Supabase publishable/anon key. Never put a service_role key here.
-const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+<div id="hud">
+ <div class="panel">
+  <b id="stage">HYROX RACE</b>
+  <div id="progress">Ready to race</div>
+ </div>
+ <div class="panel">
+  <b id="clock">00:00</b>
+  <div class="small">RACE TIME</div>
+ </div>
+ <div class="panel">
+  <b>STAMINA</b>
+  <div id="stamina"><div id="bar"></div></div>
+ </div>
+</div>
+
+<div id="status">Choose your athlete and start racing</div>
+
+<div id="bottom">
+ <button id="sprint">SPRINT</button>
+ <button id="action">ACTION</button>
+</div>
+
+<div id="menu">
+ <div id="menuBox">
+  <h1>HYROX RACE</h1>
+  <div class="sub">YOUR RACE. YOUR LIMITS.</div>
+  <select id="athlete">
+   <option value="male">Male athlete</option>
+   <option value="female">Female athlete</option>
+  </select>
+  <select id="mode">
+   <option value="real">REALISTIC MODE</option>
+   <option value="arcade">ARCADE MODE</option>
+  </select>
+  <button id="start">START RACE</button>
+  <p class="small">3D prototype • 8 runs • 8 workout stations</p>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x101b30);
+scene.fog=new THREE.Fog(0x101b30,35,100);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+camera.position.set(0,4,9);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.getElementById('game').appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xc9e5ff,0x273044,2));
+const light=new THREE.DirectionalLight(0xffffff,2.5);
+light.position.set(-5,12,7);
+scene.add(light);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,150),new THREE.MeshStandardMaterial({color:0x26364b,roughness:.8}));
+floor.rotation.x=-Math.PI/2;
+floor.position.z=-35;
+scene.add(floor);
+
+function box(w,h,d,x,y,z,color){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.65}));
+ m.position.set(x,y,z);scene.add(m);return m;
+}
+
+// Arena walls, lights and running lanes
+box(80,1,150,0,-.55,-35,0x111b2b);
+for(let z=15;z>-100;z-=12){
+ box(.12,.02,12,-2.5,.02,z,0xffffff);
+ box(.12,.02,12,2.5,.02,z,0xffffff);
+ box(1,.2,1,-12,5,z,0x263c5d);
+ box(1,.2,1,12,5,z,0x263c5d);
+}
+for(let x of [-16,16]){
+ box(1,12,150,x,5,-35,0x17243a);
+ for(let z=15;z>-100;z-=15){
+  box(1,1,1,x*.8,8,z,0x55aaff);
+ }
+}
+
+// Athlete
+const athlete=new THREE.Group();
+scene.add(athlete);
+
+const skin=0xc58b68, shirt=0x1769d2;
+function limb(parent,a,b,r1,r2,color){
+ const len=a.distanceTo(b);
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,len,10),new THREE.MeshStandardMaterial({color}));
+ mesh.position.copy(a).add(b).multiplyScalar(.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
+ parent.add(mesh);return mesh;
+}
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.8,5,10),new THREE.MeshStandardMaterial({color:shirt}));
+body.position.y=1.35;athlete.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,16),new THREE.MeshStandardMaterial({color:skin}));
+head.position.y=2.12;athlete.add(head);
+const arms=[],legs=[];
+for(let side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.48,1.65,0);athlete.add(arm);
+ limb(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.08,-.55,0),.12,.09,skin);
+ limb(arm,new THREE.Vector3(side*.08,-.55,0),new THREE.Vector3(side*.12,-.9,0),.09,.07,skin);
+ arms.push(arm);
+ const leg=new THREE.Group();leg.position.set(side*.2,.95,0);athlete.add(leg);
+ limb(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.5,0),.15,.12,skin);
+ limb(leg,new THREE.Vector3(0,-.5,0),new THREE.Vector3(0,-.9,.04),.12,.08,skin);
+ legs.push(leg);
+}
+const shoes=[];
+for(let side of [-1,1]){
+ const shoe=box(.2,.12,.38,side*.2,.07,.08,0xffffff);
+ athlete.add(shoe);shoes.push(shoe);
+}
+athlete.position.set(0,0,0);
+
+// Workout station props
+const equipment=new THREE.Group();scene.add(equipment);
+function clearEquipment(){
+ while(equipment.children.length)equipment.remove(equipment.children[0]);
+}
+function stationProps(index){
+ clearEquipment();
+ const colors=[0x39b9ff,0xffa62b,0x45d49a,0xe75c66];
+ box(4,.15,3,0,.08,-5,0x344c68).parent?.remove(box);
+ if(index===1||index===2){
+  const sled= new THREE.Mesh(new THREE.BoxGeometry(1.7,.5,1.3),new THREE.MeshStandardMaterial({color:0xffa52b}));
+  sled.position.set(0,.5,-5);equipment.add(sled);
+  for(let x of [-.7,.7]){
+   const pole=box(.12,1,.12,x,1,-5,0xaaaaaa);equipment.add(pole);
+  }
+ }else if(index===0){
+  for(let x of [-.7,.7]){
+   const pole=box(.12,2,.12,x,1,-5,0xaaaaaa);equipment.add(pole);
+   const screen=box(.5,.35,.12,x,2,-5,0x39b9ff);equipment.add(screen);
+  }
+ }else if(index===4){
+  const row=box(1.6,.3,2,0,.3,-5,0x45d49a);equipment.add(row);
+ }else{
+  const target=box(2,2,.15,0,1,-5,0xffa62b);equipment.add(target);
+ }
+}
+
+// Race sequence
 const stages=[
- ['RUN','1 KM RUN'],['WORKOUT','SKIERG'],['RUN','1 KM RUN'],['WORKOUT','SLED PUSH'],
- ['RUN','1 KM RUN'],['WORKOUT','SLED PULL'],['RUN','1 KM RUN'],['WORKOUT','BURPEE BROAD JUMPS'],
- ['RUN','1 KM RUN'],['WORKOUT','ROWING'],['RUN','1 KM RUN'],['WORKOUT',"FARMER'S CARRY"],
- ['RUN','1 KM RUN'],['WORKOUT','SANDBAG LUNGES'],['RUN','1 KM RUN'],['WORKOUT','WALL BALLS']
+ '1 KM RUN','SKIERG','1 KM RUN','SLED PUSH',
+ '1 KM RUN','SLED PULL','1 KM RUN','BURPEE BROAD JUMPS',
+ '1 KM RUN','ROWING','1 KM RUN','FARMERS CARRY',
+ '1 KM RUN','SANDBAG LUNGES','1 KM RUN','WALL BALLS'
 ];
-let stage=0,unit=0,started=false,finished=false,startAt=0,elapsed=0,timer=null,channel=null,user=null,roomCode='',presence={};
+let running=false,index=0,work=0,time=0,stamina=100,last=0,mode='real',athleteType='male';
+let runDistance=0,runLength=18;
 const $=id=>document.getElementById(id);
-const fmt=s=>{s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')};
-function render(){
- $('course').textContent=`${finished?16:stage} / 16`; $('clock').textContent=fmt(elapsed);
- $('bar').style.width=`${finished?100:stage/16*100}%`;
- $('kind').textContent=started?(stages[stage]?.[0]||'FINISH'):'READY TO RACE';
- $('station').textContent=finished?'FINISHER!':started?stages[stage][1]:'Choose your race mode';
- $('instruction').textContent=finished?'Race complete. Your result is ready.':!started?'Press start to begin your race.':$('mode').value==='realistic'?'Realistic mode: each action represents a controlled effort. Keep your pace steady.':'Arcade mode: tap to clear each fast-paced game unit.';
- $('count').textContent=started&&!finished?`${unit} / 10`:'0 / 10';
- $('action').textContent=finished?'Race finished':!started?'Start race':unit===9?'Complete stage':'Tap to progress';
- $('action').disabled=finished;
- $('result').textContent=finished?`Finish time: ${fmt(elapsed)} · ${$('name').value}`:'';
- $('courseList').innerHTML=stages.map((s,i)=>`<div class="stage ${i<stage||finished?'done':i===stage&&started?'active':''}"><span>${i+1}. ${s[1]}</span><span>${i<stage||finished?'DONE':i===stage&&started?'CURRENT':s[0]}</span></div>`).join('');
+function show(){
+ $('stage').textContent=stages[index]||'FINISH';
+ $('progress').textContent=stages[index]?.includes('RUN')?'RUN LEG '+(Math.floor(index/2)+1)+' / 8':'WORK '+work+' / 10';
+ $('status').textContent=stages[index]?.includes('RUN')?'AUTO-RUN TO THE NEXT STATION':'TAP ACTION TO COMPLETE THE STATION';
 }
-function tick(){elapsed=(Date.now()-startAt)/1000;render()}
-function reset(){clearInterval(timer);stage=0;unit=0;started=false;finished=false;elapsed=0;render()}
-async function connectRoom(code,create=false){
- if(!supabase){$('connection').textContent='Supabase not configured yet. Solo demo works; follow SETUP.md to enable online play.';return}
- const {data,error}=await supabase.auth.signInAnonymously(); if(error){$('connection').textContent='Sign-in error: '+error.message;return}
- user=data.user; roomCode=code.toUpperCase(); $('roomLabel').textContent=roomCode;
- if(create){const {error:e}=await supabase.from('race_rooms').insert({code:roomCode,host_id:user.id,mode:$('mode').value});if(e){$('connection').textContent=e.message;return}}
- channel=supabase.channel('race:'+roomCode,{config:{presence:{key:user.id},broadcast:{self:true}}});
- channel.on('presence',{event:'sync'},()=>{presence=channel.presenceState();$('players').innerHTML=Object.values(presence).flat().map(p=>`<li><span>${escapeHtml(p.name||'Racer')}</span><span>${p.status||'Online'}</span></li>`).join('')||'<li>Waiting for racers…</li>'});
- channel.on('broadcast',{event:'race-progress'},({payload})=>{ $('connection').textContent=`${payload.name} advanced to ${payload.stage+1}/16`; });
- const status=await channel.subscribe(async s=>{if(s==='SUBSCRIBED'){await channel.track({name:$('name').value,status:'Online'});$('connection').textContent='Online room connected: '+roomCode;}});
+function begin(){
+ athleteType=$('athlete').value;mode=$('mode').value;
+ body.material.color.set(mode==='arcade'?0xff6b35:0x1769d2);
+ if(athleteType==='female')body.scale.set(.88,.95,.88);
+ else body.scale.set(1,1,1);
+ $('menu').style.display='none';
+ running=true;index=0;work=0;time=0;stamina=100;runDistance=0;
+ show();stationProps(index);
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('create').onclick=()=>connectRoom(($('room').value||Math.random().toString(36).slice(2,7)).toUpperCase(),true);
-$('join').onclick=()=>{if(!$('room').value.trim()){alert('Enter a room code first.');return}connectRoom($('room').value.trim())};
-$('action').onclick=async()=>{
- if(finished)return;
- if(!started){started=true;startAt=Date.now();timer=setInterval(tick,250)}
- else if(unit<9)unit++;
- else{unit=0;if(stage<15)stage++;else{finished=true;clearInterval(timer);elapsed=(Date.now()-startAt)/1000;saveResult()}}
- render();
- if(channel)await channel.send({type:'broadcast',event:'race-progress',payload:{name:$('name').value,stage,unit}});
+$('start').onclick=begin;
+
+function next(){
+ index++;work=0;runDistance=0;
+ if(index>=stages.length){
+  running=false;
+  $('status').textContent='FINISH! YOU COMPLETED HYROX RACE!';
+  $('stage').textContent='FINISH';
+  $('progress').textContent='Great race!';
+  $('menuBox').innerHTML='<h1>RACE COMPLETE!</h1><p>Your time: '+$('clock').textContent+'</p><button onclick="location.reload()">RACE AGAIN</button>';
+  $('menu').style.display='flex';return;
+ }
+ show();stationProps(index);
+}
+$('action').onclick=()=>{
+ if(!running||stages[index].includes('RUN'))return;
+ work++;
+ $('progress').textContent='WORK '+work+' / 10';
+ if(work>=10)next();
 };
-async function saveResult(){
- const row={player_name:$('name').value,mode:$('mode').value,finish_seconds:Math.round(elapsed),division:'open'};
- const old=JSON.parse(localStorage.getItem('hyrox-results')||'[]');old.push(row);old.sort((a,b)=>a.finish_seconds-b.finish_seconds);localStorage.setItem('hyrox-results',JSON.stringify(old.slice(0,20)));
- if(supabase&&user){const {error}=await supabase.from('race_results').insert({...row,user_id:user.id,room_code:roomCode||null});if(error)$('connection').textContent='Result saved locally; online save failed: '+error.message;else $('connection').textContent='Race result saved online.'}
- showLeaderboard();
+$('sprint').onclick=()=>{
+ if(running&&stages[index].includes('RUN')&&stamina>5)stamina=Math.max(0,stamina-12);
+};
+
+function animate(t){
+ requestAnimationFrame(animate);
+ const dt=Math.min((t-last)/1000||0,.05);last=t;
+ if(running){
+  time+=dt;
+  if(stages[index].includes('RUN')){
+   runDistance+=dt*(stamina>0?1.5:.8);
+   athlete.position.z=-runDistance;
+   stamina=Math.min(100,stamina+dt*1.1);
+   if(runDistance>=runLength)next();
+  }else{
+   stamina=Math.max(0,stamina-dt*.25);
+   athlete.position.z=-18;
+  }
+  const mins=Math.floor(time/60),secs=Math.floor(time%60);
+  $('clock').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+  $('bar').style.width=stamina+'%';
+ }
+ const runningNow=running&&stages[index]?.includes('RUN');
+ const swing=runningNow?Math.sin(t*.012)*.65:Math.sin(t*.003)*.08;
+ legs[0].rotation.x=swing;legs[1].rotation.x=-swing;
+ arms[0].rotation.x=-swing;arms[1].rotation.x=swing;
+ athlete.position.y=runningNow?Math.abs(Math.sin(t*.012))*.09:0;
+
+ // Dynamic camera: follow from behind while running, side angle at stations
+ const target=new THREE.Vector3(0,1.2,athlete.position.z);
+ if(runningNow){
+  camera.position.lerp(new THREE.Vector3(0,4,athlete.position.z+8),.08);
+ }else{
+  camera.position.lerp(new THREE.Vector3(5,3.3,athlete.position.z+5),.045);
+ }
+ camera.lookAt(target);
+ renderer.render(scene,camera);
 }
-async function showLeaderboard(){
- let rows=JSON.parse(localStorage.getItem('hyrox-results')||'[]');
- if(supabase){const {data}=await supabase.from('race_results').select('player_name,mode,finish_seconds').eq('division','open').order('finish_seconds').limit(20);if(data?.length)rows=data}
- $('leader').innerHTML=rows.length?rows.map(r=>`<li><span>${escapeHtml(r.player_name)} <small class="muted">(${r.mode})</small></span><b>${fmt(r.finish_seconds)}</b></li>`).join(''):'<li><span>Complete a race to appear here.</span><span>—</span></li>';
-}
-$('reset').onclick=reset;render();showLeaderboard();
+animate(0);
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
-</body></html>
+</body>
+</html>
