@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820"><title>HYROX RACE</title>
+<style>
+:root{--bg:#0b1118;--panel:#151f2a;--line:#293746;--orange:#ff8735;--muted:#a9b7c5;--green:#70dfa0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fa;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(18px,calc((100% - 1050px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;letter-spacing:.08em}.logo b{color:var(--orange)}main{max-width:1050px;margin:auto;padding:22px 16px 60px}
+.hero{padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#182533,#101820)}
+h1{font-size:clamp(30px,6vw,52px);line-height:1;margin:8px 0 12px}h2{font-size:20px;margin:0 0 12px}
+.kicker{color:var(--orange);font-size:12px;font-weight:800;letter-spacing:.15em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+input,select{width:100%;background:#0d151e;border:1px solid #354657;color:white;padding:12px;border-radius:10px;font:inherit}
+button{background:var(--orange);color:#17120e;border:0;border-radius:11px;padding:12px 16px;font-weight:850;font-size:14px;cursor:pointer}
+button.secondary{background:#263545;color:white;border:1px solid #405367}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.bigtime{font-size:clamp(34px,7vw,54px);font-variant-numeric:tabular-nums;font-weight:900;color:var(--orange)}
+.muted{color:var(--muted)}.bar{height:9px;background:#2a3948;border-radius:20px;overflow:hidden}.bar span{height:100%;display:block;background:var(--orange);width:0%}
+.stage{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.stage.active{color:var(--orange);font-weight:800}.stage.done{color:var(--green)}
+.pill{display:inline-block;border:1px solid #46596b;border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}
+.players li,.leader li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.notice{padding:10px 12px;border-radius:10px;background:#172b24;color:#a8edc2;font-size:13px}
+.hidden{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:16px}.card{padding:15px}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="logo">HYROX <b>RACE</b></div><span class="pill">WORLDWIDE · OPEN</span></header>
+<main>
+<section class="hero">
+ <div class="kicker">YOUR RACE. YOUR PACE. YOUR RANK.</div>
+ <h1>THE WORLD IS<br><span style="color:var(--orange)">YOUR ARENA.</span></h1>
+ <p class="muted">A browser-based HYROX-inspired race game. Choose Arcade or Realistic mode, race solo or create a room to compete with friends.</p>
+</section>
+<div class="grid">
+ <section class="card">
+  <h2>Racer setup</h2>
+  <label>Racer name</label><input id="name" maxlength="20" value="HYROX Player">
+  <label>Game mode</label><select id="mode"><option value="arcade">Arcade — quicker, game-style stages</option><option value="realistic">Realistic — pace and fatigue simulation</option></select>
+  <label>Race room code (optional)</label><input id="room" maxlength="8" placeholder="e.g. RUN26">
+  <div class="row" style="margin-top:14px"><button id="create">Create room</button><button class="secondary" id="join">Join room</button></div>
+  <p id="connection" class="muted" style="font-size:12px;margin-bottom:0">Offline demo mode. Add Supabase settings to enable online rooms.</p>
+ </section>
+ <section class="card">
+  <div class="row"><div><div class="muted">RACE CLOCK</div><div class="bigtime" id="clock">00:00:00</div></div><div><div class="muted">COURSE</div><div style="font-size:30px;font-weight:900" id="course">0 / 16</div></div></div>
+  <div class="bar" style="margin:12px 0 18px"><span id="bar"></span></div>
+  <div class="kicker" id="kind">READY TO RACE</div><h2 id="station">Choose your race mode</h2>
+  <p class="muted" id="instruction">Each run leg and workout station has a short playable challenge.</p>
+  <div class="bigtime" style="font-size:28px" id="count">0 / 10</div>
+  <button id="action" style="width:100%;margin-top:10px">Start race</button>
+  <button id="reset" class="secondary" style="width:100%;margin-top:8px">Reset race</button>
+  <p class="muted" id="result" style="font-size:13px"></p>
+ </section>
+ <section class="card"><h2>Course progress</h2><div id="courseList"></div></section>
+ <section class="card"><h2>Room competitors <span class="pill" id="roomLabel">SOLO</span></h2><ul class="players" id="players"><li><span>You</span><span>Ready</span></li></ul><p class="muted" style="font-size:12px">Online presence appears when Supabase is configured and racers join the same room code.</p></section>
+ <section class="card"><h2>Global leaderboard</h2><ol class="leader" id="leader"><li><span>Complete a race to record a local demo result.</span><span>—</span></li></ol></section>
+</div>
+<p class="muted" style="font-size:12px;margin-top:18px">Game prototype only. The virtual reps and distances are simplified game units, not official HYROX race measurement or a substitute for exercise.</p>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = ''; // Add your Supabase Project URL
+const SUPABASE_ANON_KEY = ''; // Add your Supabase publishable/anon key. Never put a service_role key here.
+const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const stages=[
+ ['RUN','1 KM RUN'],['WORKOUT','SKIERG'],['RUN','1 KM RUN'],['WORKOUT','SLED PUSH'],
+ ['RUN','1 KM RUN'],['WORKOUT','SLED PULL'],['RUN','1 KM RUN'],['WORKOUT','BURPEE BROAD JUMPS'],
+ ['RUN','1 KM RUN'],['WORKOUT','ROWING'],['RUN','1 KM RUN'],['WORKOUT',"FARMER'S CARRY"],
+ ['RUN','1 KM RUN'],['WORKOUT','SANDBAG LUNGES'],['RUN','1 KM RUN'],['WORKOUT','WALL BALLS']
+];
+let stage=0,unit=0,started=false,finished=false,startAt=0,elapsed=0,timer=null,channel=null,user=null,roomCode='',presence={};
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+function render(){
+ $('course').textContent=`${finished?16:stage} / 16`; $('clock').textContent=fmt(elapsed);
+ $('bar').style.width=`${finished?100:stage/16*100}%`;
+ $('kind').textContent=started?(stages[stage]?.[0]||'FINISH'):'READY TO RACE';
+ $('station').textContent=finished?'FINISHER!':started?stages[stage][1]:'Choose your race mode';
+ $('instruction').textContent=finished?'Race complete. Your result is ready.':!started?'Press start to begin your race.':$('mode').value==='realistic'?'Realistic mode: each action represents a controlled effort. Keep your pace steady.':'Arcade mode: tap to clear each fast-paced game unit.';
+ $('count').textContent=started&&!finished?`${unit} / 10`:'0 / 10';
+ $('action').textContent=finished?'Race finished':!started?'Start race':unit===9?'Complete stage':'Tap to progress';
+ $('action').disabled=finished;
+ $('result').textContent=finished?`Finish time: ${fmt(elapsed)} · ${$('name').value}`:'';
+ $('courseList').innerHTML=stages.map((s,i)=>`<div class="stage ${i<stage||finished?'done':i===stage&&started?'active':''}"><span>${i+1}. ${s[1]}</span><span>${i<stage||finished?'DONE':i===stage&&started?'CURRENT':s[0]}</span></div>`).join('');
+}
+function tick(){elapsed=(Date.now()-startAt)/1000;render()}
+function reset(){clearInterval(timer);stage=0;unit=0;started=false;finished=false;elapsed=0;render()}
+async function connectRoom(code,create=false){
+ if(!supabase){$('connection').textContent='Supabase not configured yet. Solo demo works; follow SETUP.md to enable online play.';return}
+ const {data,error}=await supabase.auth.signInAnonymously(); if(error){$('connection').textContent='Sign-in error: '+error.message;return}
+ user=data.user; roomCode=code.toUpperCase(); $('roomLabel').textContent=roomCode;
+ if(create){const {error:e}=await supabase.from('race_rooms').insert({code:roomCode,host_id:user.id,mode:$('mode').value});if(e){$('connection').textContent=e.message;return}}
+ channel=supabase.channel('race:'+roomCode,{config:{presence:{key:user.id},broadcast:{self:true}}});
+ channel.on('presence',{event:'sync'},()=>{presence=channel.presenceState();$('players').innerHTML=Object.values(presence).flat().map(p=>`<li><span>${escapeHtml(p.name||'Racer')}</span><span>${p.status||'Online'}</span></li>`).join('')||'<li>Waiting for racers…</li>'});
+ channel.on('broadcast',{event:'race-progress'},({payload})=>{ $('connection').textContent=`${payload.name} advanced to ${payload.stage+1}/16`; });
+ const status=await channel.subscribe(async s=>{if(s==='SUBSCRIBED'){await channel.track({name:$('name').value,status:'Online'});$('connection').textContent='Online room connected: '+roomCode;}});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('create').onclick=()=>connectRoom(($('room').value||Math.random().toString(36).slice(2,7)).toUpperCase(),true);
+$('join').onclick=()=>{if(!$('room').value.trim()){alert('Enter a room code first.');return}connectRoom($('room').value.trim())};
+$('action').onclick=async()=>{
+ if(finished)return;
+ if(!started){started=true;startAt=Date.now();timer=setInterval(tick,250)}
+ else if(unit<9)unit++;
+ else{unit=0;if(stage<15)stage++;else{finished=true;clearInterval(timer);elapsed=(Date.now()-startAt)/1000;saveResult()}}
+ render();
+ if(channel)await channel.send({type:'broadcast',event:'race-progress',payload:{name:$('name').value,stage,unit}});
+};
+async function saveResult(){
+ const row={player_name:$('name').value,mode:$('mode').value,finish_seconds:Math.round(elapsed),division:'open'};
+ const old=JSON.parse(localStorage.getItem('hyrox-results')||'[]');old.push(row);old.sort((a,b)=>a.finish_seconds-b.finish_seconds);localStorage.setItem('hyrox-results',JSON.stringify(old.slice(0,20)));
+ if(supabase&&user){const {error}=await supabase.from('race_results').insert({...row,user_id:user.id,room_code:roomCode||null});if(error)$('connection').textContent='Result saved locally; online save failed: '+error.message;else $('connection').textContent='Race result saved online.'}
+ showLeaderboard();
+}
+async function showLeaderboard(){
+ let rows=JSON.parse(localStorage.getItem('hyrox-results')||'[]');
+ if(supabase){const {data}=await supabase.from('race_results').select('player_name,mode,finish_seconds').eq('division','open').order('finish_seconds').limit(20);if(data?.length)rows=data}
+ $('leader').innerHTML=rows.length?rows.map(r=>`<li><span>${escapeHtml(r.player_name)} <small class="muted">(${r.mode})</small></span><b>${fmt(r.finish_seconds)}</b></li>`).join(''):'<li><span>Complete a race to appear here.</span><span>—</span></li>';
+}
+$('reset').onclick=reset;render();showLeaderboard();
+</script>
+</body></html>
